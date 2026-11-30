@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0</Version>
+    <Authors>MuteGlow contributors</Authors>
+    <Product>MuteGlow</Product>
+    <Copyright>Copyright (c) 2026 MuteGlow contributors</Copyright>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Keep the builder's local directory layout out of shipped binaries (debug-directory PDB path). -->
+    <PathMap>$(MSBuildThisFileDirectory)=/muteglow/windows/</PathMap>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MuteGlow.Core/MuteGlow.Core.csproj" />
+    <Project Path="src/MuteGlow/MuteGlow.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MuteGlow.App.Tests/MuteGlow.App.Tests.csproj" />
+    <Project Path="tests/MuteGlow.Core.Tests/MuteGlow.Core.Tests.csproj" />
+  </Folder>
+</Solution>

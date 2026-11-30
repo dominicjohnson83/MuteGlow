@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>MuteGlow</AssemblyName>
+    <RootNamespace>MuteGlow.App</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF is referenced only for System.Windows.Automation (the UI Automation client). No WPF UI is created. -->
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- Per-monitor DPI awareness is declared in app.manifest so it applies before any window exists. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <Product>MuteGlow</Product>
+    <Description>Draws a red glow around your Microsoft Teams call window while you are on mute.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MuteGlow.Core\MuteGlow.Core.csproj" />
+    <InternalsVisibleTo Include="MuteGlow.App.Tests" />
+  </ItemGroup>
+
+</Project>

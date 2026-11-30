@@ -1,0 +1,22 @@
+# Build output and local artifacts
+.build/
+build/
+dist/
+release/
+publish/
+bin/
+obj/
+*.zip
+*.pdb
+*.app/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+
+# OS / editor
+.DS_Store
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+coverage*.xml

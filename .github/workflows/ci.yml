@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only by default; no job needs to write to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  windows:
+    name: Windows (build, test, publish)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        working-directory: windows
+        run: dotnet build MuteGlow.slnx -c Release
+
+      - name: Test core (state classification, overlay lifecycle; simulated UI Automation fixtures)
+        working-directory: windows
+        run: dotnet test tests/MuteGlow.Core.Tests -c Release --no-build
+
+      - name: Test Win32 overlay and UI Automation plumbing (real windows, no Teams)
+        working-directory: windows
+        run: dotnet test tests/MuteGlow.App.Tests -c Release --no-build
+
+      - name: Publish self-contained single-file builds
+        working-directory: windows
+        shell: bash
+        run: |
+          for rid in win-x64 win-arm64; do
+            dotnet publish src/MuteGlow -c Release -r "$rid" -p:PublishSingleFile=true -o "publish/$rid" --nologo
+          done
+
+      - name: Probe (real UI Automation code path; Teams is not installed on the runner)
+        working-directory: windows
+        shell: pwsh
+        run: ./publish/win-x64/MuteGlow.exe --probe | Write-Host
+
+      - name: Capture demo-mode screenshot (simulated glow, not Teams)
+        working-directory: windows
+        shell: pwsh
+        continue-on-error: true
+        run: ./scripts/capture-demo.ps1 -Exe ./publish/win-x64/MuteGlow.exe -Output ./publish/windows-demo-mode-runner.png
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64
+          path: windows/publish/win-x64/MuteGlow.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-arm64
+          path: windows/publish/win-arm64/MuteGlow.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-demo-screenshot
+          path: windows/publish/windows-demo-mode-runner.png
+          if-no-files-found: warn
+
+  macos:
+    name: macOS (build, test, package)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Swift tests
+        working-directory: macos
+        run: swift test
+
+      - name: Build and verify the ad-hoc-signed app
+        working-directory: macos
+        run: |
+          ./scripts/build-app.sh
+          codesign --verify --strict --verbose=2 build/MuteGlow.app
+          lipo -archs build/MuteGlow.app/Contents/MacOS/MuteGlow
+
+  core-linux:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Core tests (platform-neutral logic only)
+        working-directory: windows
+        run: dotnet test tests/MuteGlow.Core.Tests -c Release
